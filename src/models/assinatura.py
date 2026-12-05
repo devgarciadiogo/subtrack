@@ -1,5 +1,6 @@
-class Assinatura:
-    '''Representa uma assinatura recorrente com validação de regras de negócio.'''
+from abc import ABC, abstractmethod
+class Assinatura(ABC):
+    """Classe base abstrata que define o contrato de uma assinatura recorrente."""
     def __init__(self, nome: str, valor: float, moeda: str = 'BRL'):
         # Atribuições sem '_' acionam os @setters automaticamente na criação
         self.nome = nome
@@ -41,6 +42,16 @@ class Assinatura:
         if moeda_limpa not in ("BRL", "USD", "EUR"):
             raise ValueError('Tipo de moeda inválida.')
         self._moeda = moeda_limpa
+
+    @abstractmethod
+    def calcular_custo_mensal(self) -> float:
+        """Calcula o impacto mensal da assinatura conforme a regra do plano."""
+        pass
+
+    @abstractmethod
+    def calcular_custo_anual(self) -> float:
+        """Calcula o custo anual projetado conforme a regra do plano."""
+        pass
 
     def __str__(self) -> str:
         status = 'Ativa' if self.ativa else 'Cancelada'

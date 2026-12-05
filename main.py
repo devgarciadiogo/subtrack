@@ -1,3 +1,4 @@
+from src.models.assinatura import Assinatura
 from src.models.planos import AssinaturaMensal, AssinaturaAnual
 
 # Cenário 1: Criando planos diferentes (Mensal e Anual)
@@ -30,3 +31,8 @@ try:
     AssinaturaMensal("Academia", -89.90)
 except ValueError as erro:
     print(f"Teste herança valor negativo OK: {erro}")
+
+try:
+    Assinatura("Genérica Proibida", 50.00)
+except TypeError as erro:
+    print(f"Teste classe abstrata OK: {erro}")
