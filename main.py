@@ -1,27 +1,32 @@
-from src.models.assinatura import Assinatura
+from src.models.planos import AssinaturaMensal, AssinaturaAnual
 
-# Cenário 1: Criação válida e padronização automática de textos (strip/upper)
-netflix = Assinatura("   Netflix ", 59.90)
-chatgpt = Assinatura("ChatGPT Plus", 20.00, moeda=" usd  ")
+# Cenário 1: Criando planos diferentes (Mensal e Anual)
+netflix = AssinaturaMensal("Netflix", 59.90)
+amazon = AssinaturaAnual("Amazon Prime", 166.80, mes_renovacao=11)
+chatgpt = AssinaturaMensal("ChatGPT Plus", 20.00, moeda="USD")
+spotify = AssinaturaMensal("Spotify", 21.90)
 
-# Cenário 2: Mudança de estado da assinatura
-netflix.cancelar()
-netflix.reativar()
-print(netflix)
-print(chatgpt)
+# Cancelando o Spotify para provar que ele zera no cálculo
+spotify.cancelar()
 
-# Cenário 3: Validação de regras de negócio (bloqueio de dados inválidos)
+minhas_assinaturas = [netflix, amazon, chatgpt, spotify]
+
+print("--- RESUMO DE ASSINATURAS ---")
+for item in minhas_assinaturas:
+    custo_mes = item.calcular_custo_mensal()
+    custo_ano = item.calcular_custo_anual()
+    print(
+        f"{item} | Mês: {item.moeda} {custo_mes:.2f} | Ano: {item.moeda} {custo_ano:.2f}"
+    )
+
+# Cenário 2: Testando validações (regra nova do mês + regra herdada da mãe)
+print("\n--- TESTES DE VALIDAÇÃO ---")
 try:
-    Assinatura('    ', 30.00)
+    AssinaturaAnual("Adobe", 1200.00, mes_renovacao=15)
 except ValueError as erro:
-    print(f'Teste nome vazio OK: {erro}')
+    print(f"Teste mês inválido OK: {erro}")
 
 try:
-    invalida = Assinatura('Bugada', -10.00)
+    AssinaturaMensal("Academia", -89.90)
 except ValueError as erro:
-    print(f'Bloqueado com Sucesso: {erro}')
-
-try:
-    Assinatura('Spotify', 21.90, moeda='BTC')
-except ValueError as erro:
-    print(f'Teste moeda inválida OK: {erro}')
+    print(f"Teste herança valor negativo OK: {erro}")
