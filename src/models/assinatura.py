@@ -64,3 +64,8 @@ class Assinatura(ABC):
     def reativar(self) -> None:
         """Reativa uma assinatura previamente cancelada."""
         self.ativa = True
+
+    @abstractmethod
+    def to_dict(self) -> dict:
+        """Converte os dados da assinatura para um dicionário serializável em JSON."""
+        pass

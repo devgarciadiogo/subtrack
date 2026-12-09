@@ -15,6 +15,15 @@ class AssinaturaMensal(Assinatura):
         #Aproveita o texto da classe mãe com super() e adiciona a tag [Mensal]
         return f'[Mensal] {super().__str__()}'
 
+    def to_dict(self) -> dict:
+        return {
+            "tipo": "mensal",
+            "nome": self.nome,
+            "valor": self.valor,
+            "moeda": self.moeda,
+            "ativa": self.ativa,
+        }
+
 class AssinaturaAnual(Assinatura):
     '''Assinatura cobrada uma única vez por ano em um mês específico.'''
     def __init__(self, nome: str, valor: float, mes_renovacao: int, moeda: str = "BRL"):
@@ -43,3 +52,39 @@ class AssinaturaAnual(Assinatura):
 
     def __str__(self) -> str:
         return f"[Anual - Mês {self.mes_renovacao:02d}] {super().__str__()}"    
+
+    def to_dict(self) -> dict:
+        return {
+            "tipo": "anual",
+            "nome": self.nome,
+            "valor": self.valor,
+            "moeda": self.moeda,
+            "ativa": self.ativa,
+            "mes_renovacao": self.mes_renovacao,
+        }
+
+def assinatura_from_dict(dados: dict):
+    """Reconstrói um objeto AssinaturaMensal ou AssinaturaAnual a partir de um dicionário."""
+    tipo = dados.get("tipo")
+
+    if tipo == "mensal":
+        plano = AssinaturaMensal(
+            nome=dados["nome"],
+            valor=dados["valor"],
+            moeda=dados.get("moeda", "BRL"),
+        )
+    elif tipo == "anual":
+        plano = AssinaturaAnual(
+            nome=dados["nome"],
+            valor=dados["valor"],
+            moeda=dados.get("moeda", "BRL"),
+            mes_renovacao=dados["mes_renovacao"],
+        )
+    else:
+        raise ValueError(f"Tipo de assinatura desconhecido: {tipo}")
+
+    # Se estava cancelada quando foi salva, cancelamos o objeto recém-criado
+    if not dados.get("ativa", True):
+        plano.cancelar()
+
+    return plano
